@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        if (Schema::hasTable('teaching_assignments') && Schema::hasColumn('teaching_assignments', 'subject_id')) {
+            Schema::table('teaching_assignments', function (Blueprint $table) {
+                $table->dropForeign(['subject_id']);
+                $table->dropColumn('subject_id');
+            });
+        }
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        if (Schema::hasTable('teaching_assignments') && ! Schema::hasColumn('teaching_assignments', 'subject_id')) {
+            Schema::table('teaching_assignments', function (Blueprint $table) {
+                $table->foreignId('subject_id')->nullable()->after('student_id')->constrained('subjects')->nullOnDelete();
+            });
+        }
+    }
+};
